@@ -1,0 +1,15 @@
+{
+  "name": "de10-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Terasic DE10-Standard (Cyclone V) Verilog & SystemVerilog Web Simulator",
+  "scripts": {
+    "start": "bash ./scripts/start.sh",
+    "dev": "bash ./scripts/start-dev.sh",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "test": "npm --prefix server test && npm --prefix client test"
+  }
+}

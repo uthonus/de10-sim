@@ -1,0 +1,33 @@
+{
+  "name": "de10-sim-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DE10-Standard web simulator backend: Verilator compile core + C++ harness generator",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/web/main.ts",
+    "start": "node dist/web/main.js",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "compile": "tsx src/cli/compile.ts",
+    "test": "tsx --test --test-concurrency=1 test/unit/*.test.ts test/integration/*.test.ts",
+    "test:unit": "tsx --test test/unit/*.test.ts",
+    "test:integration": "tsx --test --test-concurrency=1 test/integration/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.2",
+    "@fastify/static": "^8.0.4",
+    "@fastify/websocket": "^11.0.1",
+    "fastify": "^5.2.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

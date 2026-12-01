@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Compiled outputs
+dist/
+server/dist/
+client/dist/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+*.log
+npm-debug.log*
+.cache/
+coverage/
+
+# Temporary Verilator / OS files
+/tmp/
+de10-build-*
+de10-disc-*
+*.vcd
+*.sof
+*.jic
+.DS_Store
+Thumbs.db

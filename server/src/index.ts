@@ -1,0 +1,15 @@
+export * from './core/types.js';
+export { loadEngineConfig, type EngineConfig } from './core/config.js';
+export { compileDesign, selectTopModule } from './core/compiler.js';
+export { autoBind, resolvePinMap, suggestSignal, boardAffinity, MAX_BIND_WIDTH } from './core/pinmap.js';
+export { parseModelHeader } from './core/header.js';
+export { parseVerilatorOutput, parseCxxOutput, makeFileMapper } from './core/diagnostics.js';
+export { validateSources, validateParams, validateTopName, stripComments } from './core/sources.js';
+export { generateHarness, MODEL_PREFIX } from './core/harness.js';
+export { liveProcessGroupCount } from './core/proc.js';
+export * from './sim/protocol.js';
+export { SimRunner, type SimRunnerOptions } from './sim/runner.js';
+export { buildServer, type BuildServerOptions, type ServerBundle } from './web/app.js';
+export { DE10_EXAMPLES, type ExampleProject } from './web/examples.js';
+export { discoverProject, type DiscoverRequest, type DiscoverResponse } from './web/discover-only.js';
+export { SessionManager, type SessionManagerOptions, type SessionRecord } from './web/session-manager.js';

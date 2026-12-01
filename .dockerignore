@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+dist
+server/dist
+client/dist
+*.tsbuildinfo
+.env
+.env.*
+*.log
+.cache
+coverage
+README.md
+server/test
+client/test
