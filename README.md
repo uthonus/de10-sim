@@ -14,6 +14,14 @@ pinned: false
 
 ---
 
+## 📘 Người mới? Đọc hướng dẫn chi tiết
+
+Nếu bạn vừa nhận link repo và muốn tự cài đặt, chạy và sử dụng từ đầu (Windows + WSL, Docker Desktop, Ubuntu), hãy làm theo tài liệu từng bước:
+
+👉 **[docs/HUONG_DAN_CAI_DAT.md](docs/HUONG_DAN_CAI_DAT.md)** — yêu cầu môi trường, 2 luồng cài đặt (Docker / Ubuntu-WSL), cách dùng giao diện web, xử lý lỗi thường gặp và cập nhật phiên bản.
+
+---
+
 ## 0. Cài đặt nhanh cho người mới
 
 Tải mã nguồn về máy:
