@@ -1,6 +1,55 @@
+---
+title: DE10-Standard Studio
+emoji: 🔌
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 3001
+pinned: false
+---
+
 # Terasic DE10-Standard Web Simulator (`de10-sim`)
 
 Ứng dụng web mô phỏng phần cứng kit **Terasic DE10-Standard (Intel/Altera Cyclone V SoC `5CSXFC6D6F31C6N`)** hỗ trợ đầy đủ **Verilog-2001** và **SystemVerilog (IEEE 1800-2012)** với hiệu năng thực thi C++ gốc từ **Verilator (`-O2`)** và luồng truyền nhị phân **WebSocket 60 FPS**.
+
+---
+
+## 0. Cài đặt nhanh cho người mới
+
+Tải mã nguồn về máy:
+
+```bash
+git clone https://github.com/uthonus/de10-sim.git
+cd de10-sim
+```
+
+### Cách 1 — Docker (chỉ 2 lệnh, không cần cài Verilator/Node.js)
+
+```bash
+docker build -t de10-sim .
+docker run --rm -p 3001:3001 de10-sim
+```
+
+Mở trình duyệt tại **http://localhost:3001**. Lần build đầu mất vài phút để tải Verilator, GCC và Node.js.
+
+### Cách 2 — Ubuntu / WSL2 (dùng `npm start`)
+
+```bash
+sudo apt update
+sudo apt install -y build-essential verilator ccache psmisc curl
+# Nếu chưa có Node.js >= 20 (không cần sudo):
+bash ./scripts/install-node-user.sh
+npm start
+```
+
+`npm start` tự cài `node_modules`, tự build nếu chưa có `dist`, rồi mở ứng dụng tại **http://localhost:3001**.
+
+> [!NOTE]
+> Trên Windows, chạy các lệnh trên **bên trong terminal Ubuntu (WSL)**, không chạy trong PowerShell/CMD. Nhớ `cd` vào đúng thư mục `de10-sim` (thư mục có file `package.json`) trước khi chạy `npm start` hoặc `npm run dev`.
+
+### Deploy lên Hugging Face Spaces
+
+Tạo Space mới, chọn **SDK: Docker**, rồi push repo này lên. Khối YAML ở đầu `README.md` (`sdk: docker`, `app_port: 3001`) đã khai báo sẵn cổng nên không cần sửa gì thêm. Image chạy với UID `1000`, đúng UID mà Spaces dùng.
 
 ---
 

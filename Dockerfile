@@ -35,11 +35,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get purge -y --auto-remove gnupg \
     && rm -rf /var/lib/apt/lists/*
 
-# Create unprivileged user `de10sim` (no root access; app code is read-only)
-RUN groupadd --gid 10001 de10sim \
-    && useradd --uid 10001 --gid de10sim --shell /usr/sbin/nologin --create-home de10sim \
-    && mkdir -p /var/cache/de10-sim /var/cache/ccache \
-    && chown -R de10sim:de10sim /var/cache/de10-sim /var/cache/ccache
+# Create unprivileged user `de10sim` with UID/GID 1000 (matches Hugging Face Spaces runtime UID).
+# Ubuntu 24.04 ships a default `ubuntu` user at UID 1000, so remove it first.
+# Cache + tmp dirs are world-writable (sticky) so ANY non-root UID the platform injects can still write.
+RUN (userdel --remove ubuntu 2>/dev/null || true) \
+    && (groupdel ubuntu 2>/dev/null || true) \
+    && groupadd --gid 1000 de10sim \
+    && useradd --uid 1000 --gid 1000 --shell /usr/sbin/nologin --create-home de10sim \
+    && mkdir -p /var/cache/de10-sim /var/cache/ccache /tmp/de10 \
+    && chown -R 1000:1000 /var/cache/de10-sim /var/cache/ccache /tmp/de10 \
+    && chmod 1777 /tmp /var/cache/de10-sim /var/cache/ccache /tmp/de10
 
 WORKDIR /app
 COPY --chown=root:root package.json ./
@@ -51,6 +56,9 @@ COPY --chown=root:root --from=builder /build/client/dist ./client/dist
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3001 \
+    HOME=/home/de10sim \
+    TMPDIR=/tmp/de10 \
+    DE10_TMP_ROOT=/tmp/de10 \
     DE10_CACHE_DIR=/var/cache/de10-sim \
     CCACHE_DIR=/var/cache/ccache \
     MAX_CONCURRENT_COMPILES=2 \
@@ -59,8 +67,8 @@ ENV NODE_ENV=production \
     MAX_SESSIONS_PER_IP=2 \
     SESSION_IDLE_TIMEOUT_MS=600000
 
-# Drop root privileges permanently before pre-warming Verilator runtime cache
-USER de10sim
+# Drop root privileges permanently before pre-warming Verilator runtime cache (UID 1000)
+USER 1000:1000
 
 # Prebuild `verilated.o` & `verilated_threads.o` into /var/cache/de10-sim during image build
 # so the very first user compile after deployment finishes in ~1-2 seconds!
@@ -71,7 +79,9 @@ RUN node --input-type=module -e ' \
   const dir = await ensureRuntimeCache(cfg); \
   if (!dir) { throw new Error("Failed to prebuild Verilator runtime cache"); } \
   console.log("Prebuilt Verilator runtime cache at:", dir); \
-'
+' \
+    && chmod -R a+rwX /var/cache/de10-sim /var/cache/ccache \
+    && rm -rf /tmp/de10/*
 
 EXPOSE 3001
 
