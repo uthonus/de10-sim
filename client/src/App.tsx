@@ -462,7 +462,10 @@ export const App: React.FC = () => {
     [clockHz, cooldownSec, customPinMap, effectiveTopInfo, effectiveTopModule, files, hwStore, isCompiling, paramOverrides, randomizeInit],
   );
 
+  const autoPausedRef = useRef<boolean>(false);
+
   const handleToggleRunPause = useCallback(async (): Promise<void> => {
+    autoPausedRef.current = false;
     if (simState === 'running') {
       wsClientRef.current?.sendPause();
       return;
@@ -473,6 +476,32 @@ export const App: React.FC = () => {
     }
     wsClientRef.current?.sendRun();
   }, [activeSessionId, dirtySinceCompile, runCompile, simState]);
+
+  // Eco mode: auto-pause the simulator while the tab is hidden/minimized (saves CPU & battery),
+  // then resume automatically when the user comes back — only if WE paused it.
+  const simStateRef = useRef(simState);
+  simStateRef.current = simState;
+  useEffect(() => {
+    const onVisibilityChange = (): void => {
+      const client = wsClientRef.current;
+      if (!client) return;
+      if (document.hidden) {
+        if (simStateRef.current === 'running') {
+          autoPausedRef.current = true;
+          client.sendPause();
+        }
+        return;
+      }
+      if (autoPausedRef.current) {
+        autoPausedRef.current = false;
+        if (simStateRef.current === 'paused' || simStateRef.current === 'running') {
+          client.sendRun();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
 
   const handleStepClock = async (): Promise<void> => {
     if (!activeSessionId || dirtySinceCompile) {

@@ -14,7 +14,7 @@ export interface EngineConfig {
   readonly objCache: string;
   /** Total wall-clock budget for one compile (all stages). */
   readonly compileTimeoutMs: number;
-  /** Parallel make jobs for a single compile. */
+  /** Parallel make jobs for a single compile (env: DE10_MAKE_JOBS, default 2). */
   readonly makeJobs: number;
   /** Root for temporary build directories (local Linux FS, e.g. /tmp). */
   readonly tmpRoot: string;
@@ -104,7 +104,8 @@ export function loadEngineConfig(overrides: Partial<EngineConfig> = {}): Promise
       makeBin,
       objCache: overrides.objCache ?? (useCcache ? 'ccache' : ''),
       compileTimeoutMs: overrides.compileTimeoutMs ?? envInt('DE10_COMPILE_TIMEOUT_MS', 15_000, 1000),
-      makeJobs: overrides.makeJobs ?? Math.min(8, cpu),
+      // Default 2 parallel jobs keeps laptops cool (runtime .o cache means only a few TUs per compile).
+      makeJobs: overrides.makeJobs ?? Math.min(envInt('DE10_MAKE_JOBS', 2, 1), cpu),
       tmpRoot: overrides.tmpRoot ?? process.env['DE10_TMP_ROOT'] ?? os.tmpdir(),
       cacheDir:
         overrides.cacheDir ?? process.env['DE10_CACHE_DIR'] ?? path.join(os.homedir(), '.cache', 'de10-sim'),

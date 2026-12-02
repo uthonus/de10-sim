@@ -4,7 +4,8 @@
  *
  * The harness:
  *   - owns the Verilated model and drives CLOCK_50 itself (no per-cycle IPC);
- *   - paces the clock to a requested frequency (or free-runs at max speed)
+ *   - paces the clock to a requested frequency (or free-runs at max speed,
+ *     capped to a duty cycle of one core: DE10_MAX_SPEED_DUTY, default 50%)
  *     using adaptive batches, and emits a 32-byte state frame at 60 Hz;
  *   - reads 8-byte commands from stdin (non-blocking poll);
  *   - redirects user $display output to stderr so the binary protocol on its
@@ -119,6 +120,7 @@ ${portSummary}
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <memory>
@@ -318,11 +320,21 @@ int main() {
   size_t inlen = 0;
   bool quit = false;
 
+  // Max-Speed duty cycle: share of each 60 Hz frame the simulator may spend computing
+  // (default 50% of one CPU core, env DE10_MAX_SPEED_DUTY=10..100) so laptops stay cool.
+  uint64_t max_busy_ns = kFrameNs / 2;
+  if (const char* duty = std::getenv("DE10_MAX_SPEED_DUTY")) {
+    const long pct = std::strtol(duty, nullptr, 10);
+    if (pct >= 10 && pct <= 100) max_busy_ns = (kFrameNs * static_cast<uint64_t>(pct)) / 100ULL;
+  }
+  uint64_t frame_busy = 0;
+
   auto rebase = [&](uint64_t now) {
     base_t = now;
     base_c = sim.cycles;
     rate_t = now;
     rate_c = sim.cycles;
+    frame_busy = 0;
   };
 
   emit(sim, F_HELLO, seq, 0);
@@ -332,7 +344,14 @@ int main() {
     int timeout_ms = 1000;
     if (running && !sim.finished) {
       if (freq == 0) {
-        timeout_ms = 0;
+        if (frame_busy < max_busy_ns) {
+          timeout_ms = 0;
+        } else {
+          // Busy budget for this frame used up: idle until the next frame boundary.
+          const uint64_t now = now_ns();
+          timeout_ms = next_frame <= now ? 0 : static_cast<int>((next_frame - now + 999999ULL) / 1000000ULL);
+          if (timeout_ms > 1000) timeout_ms = 1000;
+        }
       } else {
         const uint64_t now = now_ns();
         const uint64_t done = sim.cycles - base_c;
@@ -425,12 +444,15 @@ int main() {
           todo = batch;
         }
         if (todo > batch) todo = batch;
+      } else if (frame_busy >= max_busy_ns) {
+        todo = 0;  // Max-Speed duty budget exhausted for this frame
       }
       if (todo > 0) {
         const uint64_t t0 = now;
         sim.run(todo);
         now = now_ns();
         const uint64_t dt = now - t0;
+        frame_busy += dt;
         if (todo == batch) {  // adapt batch so one batch takes ~1 ms
           if (dt < 500000ULL && batch < (1ULL << 24)) batch <<= 1;
           else if (dt > 2000000ULL && batch > 1) batch >>= 1;
@@ -449,6 +471,7 @@ int main() {
           rate_c = sim.cycles;
         }
         emit(sim, F_RUNNING, seq, sim_hz);
+        frame_busy = 0;
         next_frame += kFrameNs;
         if (next_frame < now) next_frame = now + kFrameNs;
       }

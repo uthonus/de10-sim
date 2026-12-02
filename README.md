@@ -136,6 +136,8 @@ Hệ thống đã tích hợp sẵn các lớp bảo vệ chống quá tải, ch
 | `SESSION_IDLE_TIMEOUT_MS` | `600000` | Thời gian chờ không thao tác (10 phút) trước khi tự đóng WS & `SIGKILL` tiến trình |
 | `COMPILE_RATE_LIMIT_PER_MIN` | `10` | Giới hạn lượt gọi `POST /api/compile` mỗi phút trên từng IP (vượt trả HTTP `429`) |
 | `DISCOVER_RATE_LIMIT_PER_MIN` | `30` | Giới hạn lượt gọi `POST /api/discover` mỗi phút trên từng IP (vượt trả HTTP `429`) |
+| `DE10_MAKE_JOBS` | `2` | Số nhân `g++` chạy song song trong mỗi lượt biên dịch (giữ laptop mát và êm) |
+| `DE10_MAX_SPEED_DUTY` | `50` | Tỉ lệ % một nhân CPU tối đa khi chạy chế độ `Max Speed` (`10`..`100`) |
 | `CORS_ORIGINS` | *(tự nhận cùng Host)* | Danh sách domain bổ sung cách nhau bởi dấu phẩy nếu tách riêng Frontend CDN |
 
 ---

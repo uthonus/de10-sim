@@ -8,11 +8,9 @@ cd "$ROOT"
 echo "=== [1/4] TypeScript Strict Check (Server + Client) ==="
 npm run typecheck
 
-echo "=== [2/4] Build Server + Verify Client Build ==="
-npm --prefix server run build
-if [ ! -f "$ROOT/client/dist/index.html" ]; then
-  npm --prefix client run build
-fi
+echo "=== [2/4] Build Server + Client Production Bundles ==="
+npm run build
+sleep 2
 
 echo "=== [3/4] Full Automated Test Suite (Server + Phase 5 Hardening + 20x WS Stress + Client) ==="
 npm test

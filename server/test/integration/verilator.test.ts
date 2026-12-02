@@ -269,6 +269,13 @@ describe('Phase 1 Integration — Verilator Auto-Wrapper & DE10-Standard Harness
         f = await sim.reset();
         assert.equal(f.cycles, 0n);
         assert.equal(f.ledr, 0);
+
+        // Eco Max-Speed mode (`freq = 0`, ~50% single-core duty cycle): advances cycles smoothly & pauses cleanly
+        await sim.setFrequency(0);
+        await sim.run();
+        await new Promise((r) => setTimeout(r, 120));
+        f = await sim.pause();
+        assert.ok(f.cycles > 1000n, `Expected >1000 cycles at duty-cycled Max Speed, got ${f.cycles}`);
       } finally {
         await sim.stop();
       }
